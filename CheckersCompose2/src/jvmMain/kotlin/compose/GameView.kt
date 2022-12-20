@@ -1,9 +1,6 @@
 package compose
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.Button
 import androidx.compose.material.Switch
@@ -40,7 +37,6 @@ fun initGameView(){
     Box(modifier = Modifier.size((74* (BOARD_DIM+1)).dp,(74* (BOARD_DIM+1)).dp), contentAlignment = Alignment.Center){
         Text("MUST INITIALIZE A GAME FIRST", fontStyle = FontStyle(1))
     }
-
 }
 
 @Composable
