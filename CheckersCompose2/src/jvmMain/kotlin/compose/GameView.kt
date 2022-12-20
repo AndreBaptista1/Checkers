@@ -5,8 +5,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.Button
+import androidx.compose.material.Switch
 import androidx.compose.material.Text
+import androidx.compose.material.ripple.rememberRipple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -21,9 +25,9 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.*
 import checkergame.Board
+import checkergame.Player
 import checkergame.Position
-import isel.leic.tds.checkers.model.BOARD_DIM
-import isel.leic.tds.checkers.model.Square
+import isel.leic.tds.checkers.model.*
 import kotlin.system.exitProcess
 
 
@@ -31,32 +35,9 @@ val BEIGE = Color(240,235,210)
 
 val LBROWN = Color(129,97,62)
 
-
-
-@Composable
-fun FrameWindowScope.MainMenu(onNew: GameState){
-    val (newGameDialog, setNewGameDialog) = remember { mutableStateOf(false) }
-    if(newGameDialog)
-        DialogInput({name->
-            onNew.startGame(name)
-            setNewGameDialog(false)
-        }) {
-            setNewGameDialog(false)
-        }
-    MenuBar {
-        Menu("Checkers", mnemonic = 'C'){
-            Item("New", onClick = {setNewGameDialog(true)})
-            Item("Exit", onClick = { exitProcess(0) })
-        }
-      }
-}
-
-
 @Composable
 fun initGameView(){
-    //val modifier = Modifier.border(40.dp, Color.LightGray)
-
-    Box(modifier = Modifier.size((72* (BOARD_DIM+1)).dp,(72* (BOARD_DIM+1)).dp), contentAlignment = Alignment.Center){
+    Box(modifier = Modifier.size((74* (BOARD_DIM+1)).dp,(74* (BOARD_DIM+1)).dp), contentAlignment = Alignment.Center){
         Text("MUST INITIALIZE A GAME FIRST", fontStyle = FontStyle(1))
     }
 
@@ -80,17 +61,24 @@ fun DialogMessage(msg:String?, onClose: ()-> Unit){
 @Composable
 fun BoardView(board: Board?, onCellClick: (Position,Position)->Unit){
     Row {
+        Text(
+            "",
+            modifier = Modifier.size(67.dp),
+            fontSize = 2.em,
+            textAlign = TextAlign.Center,
+            lineHeight = 75.sp)
         repeat(BOARD_DIM){ line->
             Text(
-                isel.leic.tds.checkers.model.Column.values[line].toString(),
-                modifier = Modifier.size(67.dp),
+                "${Column.values[line].symbol}",
+                modifier = Modifier.size(70.dp),
                 fontSize = 2.em,
                 textAlign = TextAlign.Center,
                 lineHeight = 75.sp)}
     }
+    var from:  Position? = null
+    var to: Position? = null
     Column {
         repeat(BOARD_DIM) { line ->
-
             Row {
                 Text((BOARD_DIM -line).toString(),
                     modifier = Modifier.size(67.dp),
@@ -98,14 +86,22 @@ fun BoardView(board: Board?, onCellClick: (Position,Position)->Unit){
                     textAlign = TextAlign.Center,
                     lineHeight = 75.sp)
                 repeat(BOARD_DIM) { col ->
-                    println("${board?.positions}")
-                    println("${Square(line, col)}")
                     val sqr = Square(line,col)
-                    board?.positions?.forEach { println(it.square) }
                     val move = board?.positions?.first { it.square == sqr }
                     val symbol = move?.piece?.owner?.symbol ?: ' '
                     move?.piece?.player?.let {
-                        Cell(it, move, onCellClick)
+                        Cell(it, move){ pos->
+                            if (from == null) {
+                                if(pos.piece.owner != Player.NULL){
+                                    from = pos
+                                    println("from: ${from?.square}")
+                                }
+                            }else {
+                                to = pos
+                                println("to: ${to?.square}")
+                                onCellClick(from!!,to!!)
+                            }
+                        }
                     }
                 }
             }
@@ -114,7 +110,8 @@ fun BoardView(board: Board?, onCellClick: (Position,Position)->Unit){
 }
 
 @Composable
-fun Cell(player:Char, position: Position, onCellClick: (Position,Position) -> Unit) {
+fun Cell(player:Char, position: Position, onClick: (Position)->Unit) {
+    val pressed: MutableState<Boolean> = remember { mutableStateOf(false) }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier =
@@ -122,13 +119,17 @@ fun Cell(player:Char, position: Position, onCellClick: (Position,Position) -> Un
             Modifier
                 .size(70.dp)
                 .border(2.dp, Color.Gray)
-                .background(if(position.square.black) LBROWN else BEIGE)
-                .clickable(onClick = { onCellClick(position,position) })
+                .background(LBROWN)
+                .clickable(onClick = {
+                    println("hello from ${position.square}")
+                    pressed.value=!pressed.value
+                    onClick(position)
+                })
         else
             Modifier
                 .size(70.dp)
                 .border(2.dp, Color.Gray)
-                .background(if(position.square.black) LBROWN else BEIGE)
+                .background(BEIGE)
     ) {
         val name = if(player=='w') "piece_w.png"
         else if (player=='b') "piece_b.png"
@@ -136,9 +137,13 @@ fun Cell(player:Char, position: Position, onCellClick: (Position,Position) -> Un
         //else if ((player.toString()=='W') "piece_wk.png"
         else ""
         if(name!="")
-            Image(
-                painter = painterResource(name)
-                ,
+            if(pressed.value) Image(
+                painter = painterResource(name),
+                contentDescription = name,
+                modifier = Modifier.fillMaxSize().border(4.dp,Color.Yellow)
+            )
+            else Image(
+                painter = painterResource(name),
                 contentDescription = name,
                 modifier = Modifier.fillMaxSize()
             )

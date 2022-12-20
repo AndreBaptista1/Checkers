@@ -28,7 +28,7 @@ fun DialogInput(onStart: (String)->Unit, onCancel: ()->Unit) = Dialog(
     title = "Game name",
     state = DialogState( height = Dp.Unspecified, width = 350.dp)
 ) {
-    val (name, setName) = remember { mutableStateOf("abc") }
+    val (name, setName) = remember { mutableStateOf("") }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         OutlinedTextField(name, onValueChange = { setName(it) }, label = { Text("name") } )
         Row(

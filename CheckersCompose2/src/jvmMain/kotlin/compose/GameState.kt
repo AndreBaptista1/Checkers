@@ -15,7 +15,7 @@ class GameState (val scope: CoroutineScope, val Storage:StorageAsync<String,Boar
     private var jobRefresh: Job? = null
     val gameState : MutableState<GameAsync?> = mutableStateOf(null)
     private val messageState : MutableState<String?> = mutableStateOf(null)
-    private val stopWatch = StopWatch()
+    val stopWatch = StopWatch()
 
     val board = gameState.value?.board
     val message = messageState.value
