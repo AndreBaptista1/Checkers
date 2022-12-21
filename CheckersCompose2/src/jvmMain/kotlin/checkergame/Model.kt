@@ -45,7 +45,8 @@ sealed class Board(val positions: List<Position>,val turn: Player, val mvs:Int){
     /** Returns a String representation with one line per Move object. */
     fun serialize(): String {
         val klassName = this::class.simpleName
-        val piecesStr = positions.filter{ it.square.black }.joinToString("\n"){ it.serialize() }
+        //println("pos"+positions.filter{ it.square.black || !it.square.black }.joinToString("\n" ){it.serialize()})
+        val piecesStr = positions.filter{ it.square.black || !it.square.black }.joinToString("\n"){ it.serialize() }
         return "$klassName\n$piecesStr\n$mvs\n$turn"
     }
 }

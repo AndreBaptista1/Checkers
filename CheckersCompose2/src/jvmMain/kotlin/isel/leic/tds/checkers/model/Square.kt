@@ -16,6 +16,7 @@ class Square private constructor(val row:Row, val column: Column){
     }
 
     val black: Boolean = (row.index%2!=0 && column.index%2==0) || (row.index%2==0 && column.index%2!=0)
+
 }
 
 fun String.toSquareOrNull():Square? = Square.values.firstOrNull{ this==it.toString() }

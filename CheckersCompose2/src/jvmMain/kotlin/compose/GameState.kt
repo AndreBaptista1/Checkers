@@ -4,11 +4,8 @@ import Async.StorageAsync
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import checkergame.*
+import kotlinx.coroutines.*
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import ui.Game
 
 class GameState (val scope: CoroutineScope, val Storage:StorageAsync<String,Board>){
@@ -52,6 +49,7 @@ class GameState (val scope: CoroutineScope, val Storage:StorageAsync<String,Boar
         }
         val moves = game.board.mvs
         val lastPlayer = if (moves==0) Player.W else game.board.turn.turn()
+        println("scope"+scope)
         scope.launch {
             try {
                 val newGame = game.play(Storage,from, to)

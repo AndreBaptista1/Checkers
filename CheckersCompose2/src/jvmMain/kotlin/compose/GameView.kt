@@ -83,7 +83,7 @@ fun BoardView(board: Board?, onCellClick: (Position,Position)->Unit){
                     lineHeight = 75.sp)
                 repeat(BOARD_DIM) { col ->
                     val sqr = Square(line,col)
-                    val move = board?.positions?.first { it.square == sqr }
+                    val move = board?.positions?.first { it.square == sqr }//first
                     val symbol = move?.piece?.owner?.symbol ?: ' '
                     move?.piece?.player?.let {
                         Cell(it, move){ pos->
