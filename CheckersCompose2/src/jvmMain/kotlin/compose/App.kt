@@ -54,36 +54,6 @@ fun FrameWindowScope.MainMenu(onNew: GameState, onExit: () -> Unit) {
     }
 }
 
-fun main() = application {//old
-    Window(
-        onCloseRequest = ::exitApplication,
-        title = "Compose for Checkers",
-        state = WindowState(
-            position = WindowPosition(Alignment.Center),
-            size = DpSize.Unspecified
-        )
-    ){
-        MaterialTheme {
-            val scope = rememberCoroutineScope()
-            val game = remember { GameState(
-                scope,
-                FileStorageAsync("out",{ BoardRun() }, BoardSerializer)
-            ) }
-            //MainMenu(game)
-            Column {
-                if(game.gameState.value?.board==null){
-                    initGameView()
-                }
-                else{
-                    println("here")
-                    //StopWatchView(game.formattedTime)
-                    BoardView(game.gameState.value!!.board, game::play)
-                }
-                DialogMessage(game.message, game::dismissMessage)
-            }
-        }
-    }
-}
 
 
 

@@ -105,9 +105,9 @@ class BoardRun(
         }
         val temp = moves + 1
         return when {
-            checkWin() -> BoardWin(list,p,temp)
-            MAX_MOVES+1 == moves -> BoardDraw(list,p,temp)
-            else -> BoardRun(list,p.turn(),temp)
+            checkWin(list) -> BoardWin(list, p, temp)
+            MAX_MOVES + 1 == moves -> BoardDraw(list, p, temp)
+            else -> BoardRun(list, p.turn(), temp)
         }
     }
 
