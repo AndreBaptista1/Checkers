@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.*
 import checkergame.*
 import isel.leic.tds.checkers.model.*
-import kotlin.system.exitProcess
 
 
 val BEIGE = Color(240, 235, 210)
