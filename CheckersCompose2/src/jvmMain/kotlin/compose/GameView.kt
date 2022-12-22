@@ -2,10 +2,7 @@ package compose
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.Button
-import androidx.compose.material.Switch
 import androidx.compose.material.Text
-import androidx.compose.material.ripple.rememberRipple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
@@ -21,27 +18,28 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.*
-import checkergame.Board
-import checkergame.Player
-import checkergame.Position
+import checkergame.*
 import isel.leic.tds.checkers.model.*
 import kotlin.system.exitProcess
 
 
-val BEIGE = Color(240,235,210)
+val BEIGE = Color(240, 235, 210)
 
-val LBROWN = Color(129,97,62)
+val LBROWN = Color(129, 97, 62)
 
 @Composable
-fun initGameView(){
-    Box(modifier = Modifier.size((74* (BOARD_DIM+1)).dp,(74* (BOARD_DIM+1)).dp), contentAlignment = Alignment.Center){
+fun initGameView() {
+    Box(
+        modifier = Modifier.size((74 * (BOARD_DIM + 1)).dp, (74 * (BOARD_DIM + 1)).dp),
+        contentAlignment = Alignment.Center
+    ) {
         Text("MUST INITIALIZE A GAME FIRST", fontStyle = FontStyle(1))
     }
 }
 
 @Composable
-fun DialogMessage(msg:String?, onClose: ()-> Unit){
-    if(msg != null)
+fun DialogMessage(msg: String?, onClose: () -> Unit) {
+    if (msg != null)
         Dialog(
             onCloseRequest = onClose,
             state = rememberDialogState(
@@ -55,50 +53,54 @@ fun DialogMessage(msg:String?, onClose: ()-> Unit){
 
 
 @Composable
-fun BoardView(board: Board?, onCellClick: (Position,Position)->Unit){
+fun BoardView(board: Board?, owner: Player?, onCellClick: (Position, Position) -> Unit) {
+    RowView(owner)
+    ColumnView(board, owner, onCellClick)
+}
+
+@Composable
+fun RowView(owner: Player?) {
     Row {
         Text(
             "",
             modifier = Modifier.size(67.dp),
             fontSize = 2.em,
             textAlign = TextAlign.Center,
-            lineHeight = 75.sp)
-        repeat(BOARD_DIM){ line->
+            lineHeight = 75.sp
+        )
+        repeat(BOARD_DIM) { line ->
+            val i = if (owner == Player.W) line else BOARD_DIM - 1 - line
             Text(
-                "${Column.values[line].symbol}",
+                "${Column.values[i].symbol}",
                 modifier = Modifier.size(70.dp),
                 fontSize = 2.em,
                 textAlign = TextAlign.Center,
-                lineHeight = 75.sp)}
+                lineHeight = 75.sp
+            )
+        }
     }
-    var from:  Position? = null
-    var to: Position? = null
+}
+
+@Composable
+fun ColumnView(board: Board?, owner: Player?, onCellClick: (Position, Position) -> Unit) {
+    val from: MutableState<Position?> = remember { mutableStateOf(null) }
+    val to: MutableState<Position?> = remember { mutableStateOf(null) }
     Column {
         repeat(BOARD_DIM) { line ->
             Row {
-                Text((BOARD_DIM -line).toString(),
+                val i = if (owner == Player.W) BOARD_DIM - line else line + 1
+                Text(
+                    i.toString(),
                     modifier = Modifier.size(67.dp),
                     fontSize = 2.em,
                     textAlign = TextAlign.Center,
-                    lineHeight = 75.sp)
+                    lineHeight = 75.sp
+                )
                 repeat(BOARD_DIM) { col ->
-                    val sqr = Square(line,col)
-                    val move = board?.positions?.first { it.square == sqr }//first
-                    val symbol = move?.piece?.owner?.symbol ?: ' '
-                    move?.piece?.player?.let {
-                        Cell(it, move){ pos->
-                            if (from == null) {
-                                if(pos.piece.owner != Player.NULL){
-                                    from = pos
-                                    println("from: ${from?.square}")
-                                }
-                            }else {
-                                to = pos
-                                println("to: ${to?.square}")
-                                onCellClick(from!!,to!!)
-                            }
-                        }
-                    }
+                    val j = if (owner == Player.W) line else BOARD_DIM - line - 1
+                    val sqr = Square(j, col)
+                    val move = board?.positions?.first { it.square == sqr }
+                    DrawBoard(move, from, to, onCellClick)
                 }
             }
         }
@@ -106,42 +108,55 @@ fun BoardView(board: Board?, onCellClick: (Position,Position)->Unit){
 }
 
 @Composable
-fun Cell(player:Char, position: Position, onClick: (Position)->Unit) {
-    val pressed: MutableState<Boolean> = remember { mutableStateOf(false) }
+fun DrawBoard(
+    move: Position?,
+    from: MutableState<Position?>,
+    to: MutableState<Position?>,
+    onCellClick: (Position, Position) -> Unit
+) {
+    move?.piece?.player?.let {
+        Cell(it, move) { pos ->
+            if (from.value == null || pos.piece.owner == from.value?.piece?.owner) {
+                if (pos.piece.owner != Player.NULL) {
+                    from.value = pos
+                }
+            } else if (to.value == null) {
+                to.value = pos
+            }
+            if (from.value != null && to.value != null) {
+                val fromPos = from.value ?: throw IllegalArgumentException("Something went wrong")
+                val toPos = to.value ?: throw IllegalArgumentException("Something went wrong")
+                onCellClick(fromPos, toPos)
+                from.value = null
+                to.value = null
+            }
+        }
+    }
+}
+
+@Composable
+fun Cell(player: Char, position: Position, onClick: (Position) -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier =
-        if (position.square.black)
-            Modifier
-                .size(70.dp)
-                .border(2.dp, Color.Gray)
-                .background(LBROWN)
-                .clickable(onClick = {
-                    println("hello from ${position.square}")
-                    pressed.value=!pressed.value
-                    onClick(position)
-                })
-        else
-            Modifier
-                .size(70.dp)
-                .border(2.dp, Color.Gray)
-                .background(BEIGE)
+        modifier = if (position.square.black)
+            Modifier.size(70.dp).border(2.dp, Color.Gray).background(LBROWN).clickable(onClick = {
+                onClick(position)
+            })
+        else Modifier.size(70.dp).border(2.dp, Color.Gray).background(BEIGE)
     ) {
-        val name = if(player=='w') "piece_w.png"
-        else if (player=='b') "piece_b.png"
-        //else if (player=='B' && player.toString().toPiece()==Queen(player.toString().toPlayer())) "piece_bk.png"
-        //else if ((player.toString()=='W') "piece_wk.png"
-        else ""
-        if(name!="")
-            if(pressed.value) Image(
-                painter = painterResource(name),
-                contentDescription = name,
-                modifier = Modifier.fillMaxSize().border(4.dp,Color.Yellow)
-            )
-            else Image(
-                painter = painterResource(name),
-                contentDescription = name,
-                modifier = Modifier.fillMaxSize()
-            )
+        val name = decidePiece(player)
+        if (name != "") Image(
+            painter = painterResource(name),
+            contentDescription = name,
+            modifier = Modifier.fillMaxSize()
+        )
     }
+}
+
+fun decidePiece(p: Char) = when (p) {
+    'w' -> "piece_w.png"
+    'b' -> "piece_b.png"
+    'B' -> "piece_bk.png"
+    'W' -> "piece_wk.png"
+    else -> ""
 }

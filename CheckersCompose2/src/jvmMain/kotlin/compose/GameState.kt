@@ -8,28 +8,24 @@ import kotlinx.coroutines.*
 
 import ui.Game
 
-class GameState (val scope: CoroutineScope, val Storage:StorageAsync<String,Board>){
+class GameState(val scope: CoroutineScope, val Storage: StorageAsync<String, Board>) {
     private var jobRefresh: Job? = null
-    val gameState : MutableState<GameAsync?> = mutableStateOf(null)
-    private val messageState : MutableState<String?> = mutableStateOf(null)
+    val gameState: MutableState<GameAsync?> = mutableStateOf(null)
+    val messageState: MutableState<String?> = mutableStateOf(null)
     val stopWatch = StopWatch()
 
-    val board = gameState.value?.board
-    val message = messageState.value
-    val formattedTime get() = stopWatch.formattedTime
-
-    fun startGame(name:String){
+    fun startGame(name: String) {
         scope.launch {
-            gameState.value = compose.startGame(name,Storage)
+            gameState.value = compose.startGame(name, Storage)
             stopWatch.reset()
             stopWatch.start()
             jobRefresh = scope.launch {
-                val (game,setGame) = gameState
-                if(game != null){
-                    while (true){
+                val (game, setGame) = gameState
+                if (game != null) {
+                    while (true) {
                         delay(500)
                         val newBoard = Storage.load(game.name)
-                        if(newBoard != null && newBoard.mvs != game.board.mvs)
+                        if (newBoard != null && newBoard.mvs != game.board.mvs)
                             setGame(game.copy(board = newBoard))
                     }
                 }
@@ -37,30 +33,29 @@ class GameState (val scope: CoroutineScope, val Storage:StorageAsync<String,Boar
         }
     }
 
-    fun dismissMessage(){
+    fun dismissMessage() {
         messageState.value = null
     }
 
-    fun play(from:Position, to:Position){
+    fun play(from: Position, to: Position) {
         val (game, setGame) = gameState
-        if(game == null){
+        if (game == null) {
             messageState.value = "You should start a new Game before playing!"
             return
         }
         val moves = game.board.mvs
-        val lastPlayer = if (moves==0) Player.W else game.board.turn.turn()
-        println("scope"+scope)
+        val lastPlayer = if (moves == 0) Player.W else game.board.turn.turn()
         scope.launch {
             try {
-                val newGame = game.play(Storage,from, to)
+                val newGame = game.play(Storage, from, to)
                 setGame(newGame)
                 messageState.value = boardMessage(newGame.board)
-                if(message!=null) stopWatch.pause()
-            }catch (ex:Exception){
+                if (messageState.value != null) stopWatch.pause()
+            } catch (ex: Exception) {
                 messageState.value = ex.message
                 val newBoard = Storage.load(game.name)
-                if(newBoard != null && newBoard.mvs != game.board.mvs)
-                    setGame(game.copy(board=newBoard))
+                if (newBoard != null && newBoard.mvs != game.board.mvs)
+                    setGame(game.copy(board = newBoard))
             }
         }
     }

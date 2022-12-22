@@ -13,7 +13,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.*
 
-class StopWatch (){
+class StopWatch() {
 
     var formattedTime by mutableStateOf("00:00:000")
         private set
@@ -23,14 +23,14 @@ class StopWatch (){
     private var timeMillis = 0L
     private var lastTimestamp = 0L
 
-    fun start(){
-        if(isActive) return
+    fun start() {
+        if (isActive) return
 
         scope.launch {
             println("Thread ${Thread.currentThread().id} + ${Thread.currentThread().name}")
             lastTimestamp = System.currentTimeMillis()
             this@StopWatch.isActive = true
-            while(this@StopWatch.isActive) {
+            while (this@StopWatch.isActive) {
                 delay(100L)
                 timeMillis += System.currentTimeMillis() - lastTimestamp
                 lastTimestamp = System.currentTimeMillis()

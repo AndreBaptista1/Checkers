@@ -35,6 +35,7 @@ class MongoStorage<T> (
 
         override fun load(id: String): T? {
             val doc = collection.findOneById(id) ?: return null
+
             /**
              * 1. read the String content of a document
              * 2. String -> Entity
@@ -43,8 +44,8 @@ class MongoStorage<T> (
             return serializer.parse(objStr)
         }
 
-        private fun checkExistence(id:String):Doc?{
-           return collection.findOneById(id)
+        private fun checkExistence(id: String): Doc? {
+            return collection.findOneById(id)
         }
 
         override fun save(id: String, obj: T) {

@@ -16,38 +16,39 @@ import composeStorage.BoardSerializer
 
 @Composable
 @Preview
-fun FrameWindowScope.CheckersApp(onExit: ()->Unit){
+fun FrameWindowScope.CheckersApp(onExit: () -> Unit) {
     val scope = rememberCoroutineScope()
-    val viewModel = remember { GameState(
-        scope,
-        FileStorageAsync("out",{ BoardRun() }, BoardSerializer)
-    ) }
-    MainMenu(viewModel,onExit)
+    val viewModel = remember {
+        GameState(
+            scope,
+            FileStorageAsync("out", { BoardRun() }, BoardSerializer)
+        )
+    }
+    MainMenu(viewModel, onExit)
     Column {
-        if(viewModel.gameState.value?.board==null){
+        if (viewModel.gameState.value?.board == null) {
             initGameView()
+        } else {
+            StatusBar(viewModel.gameState.value?.board, viewModel.gameState.value?.player, viewModel.stopWatch)
+            BoardView(viewModel.gameState.value?.board, viewModel.gameState.value?.player, viewModel::play)
         }
-        else{
-            StatusBar(viewModel.gameState.value?.board, viewModel.stopWatch)
-            BoardView(viewModel.gameState.value?.board, viewModel::play)
-        }
-        DialogMessage(viewModel.message, viewModel::dismissMessage)
+        DialogMessage(viewModel.messageState.value, viewModel::dismissMessage)
     }
 }
 
 @Composable
-fun FrameWindowScope.MainMenu(onNew: GameState, onExit: () -> Unit){
+fun FrameWindowScope.MainMenu(onNew: GameState, onExit: () -> Unit) {
     val (newGameDialog, setNewGameDialog) = remember { mutableStateOf(false) }
-    if(newGameDialog)
-        DialogInput({name->
+    if (newGameDialog)
+        DialogInput({ name ->
             onNew.startGame(name)
             setNewGameDialog(false)
         }) {
             setNewGameDialog(false)
         }
     MenuBar {
-        Menu("Checkers", mnemonic = 'C'){
-            Item("New", onClick = {setNewGameDialog(true)})
+        Menu("Checkers", mnemonic = 'C') {
+            Item("New", onClick = { setNewGameDialog(true) })
             Item("Exit", onClick = onExit)
         }
     }

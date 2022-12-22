@@ -6,8 +6,9 @@ class FileStorage<K, T>(
     private val folder: String,
     private val serializer: StringSerializer<T>,
     private val factory: (K) -> T
-) : Storage<K,T> {
+) : Storage<K, T> {
     private fun path(id: K) = "$folder/$id.txt"
+
     /** Requires a unique id. */
     override fun new(id: K): T {
         /** Validate that id is unique and there is no other file with that path. */
@@ -26,7 +27,7 @@ class FileStorage<K, T>(
 
     override fun load(id: K): T? {
         val file = File(path(id))
-        if(!file.exists()) return null
+        if (!file.exists()) return null
         /**
          * 1. read the String content of a file
          * 2. String -> Entity

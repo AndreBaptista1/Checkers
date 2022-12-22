@@ -23,22 +23,22 @@ import androidx.compose.ui.window.DialogState
  * @author Pedro Pereira
  */
 @Composable
-fun DialogInput(onStart: (String)->Unit, onCancel: ()->Unit) = Dialog(
+fun DialogInput(onStart: (String) -> Unit, onCancel: () -> Unit) = Dialog(
     onCloseRequest = onCancel,
     title = "Game name",
-    state = DialogState( height = Dp.Unspecified, width = 350.dp)
+    state = DialogState(height = Dp.Unspecified, width = 350.dp)
 ) {
     val (name, setName) = remember { mutableStateOf("") }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        OutlinedTextField(name, onValueChange = { setName(it) }, label = { Text("name") } )
+        OutlinedTextField(name, onValueChange = { setName(it) }, label = { Text("name") })
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             Button(onClick = {
                 if (name.isNotBlank()) onStart(name)
-            } ) { Text("Start") }
-            Button(onClick = onCancel) { Text("Cancel")}
+            }) { Text("Start") }
+            Button(onClick = onCancel) { Text("Cancel") }
         }
     }
 }

@@ -14,33 +14,37 @@ import isel.leic.tds.checkers.model.BOARD_DIM
 
 val cellViewSize = 74.dp
 val gridLineSize = 4.dp
-val gridViewSize = cellViewSize * (BOARD_DIM+1) + gridLineSize * (BOARD_DIM-1)
+val gridViewSize = cellViewSize * (BOARD_DIM + 1) + gridLineSize * (BOARD_DIM - 1)
 
 @Composable
-fun StatusBar(g: Board?, sw: StopWatch) {
-    Row( Modifier
-        .background(MaterialTheme.colors.primary)
-        .width(gridViewSize),
+fun StatusBar(g: Board?, p: Player?, sw: StopWatch) {
+    Row(
+        Modifier
+            .background(MaterialTheme.colors.primary)
+            .width(gridViewSize),
         horizontalArrangement = Arrangement.SpaceBetween
-    ){
-        val (txt,player) = when(g) {
-            is BoardRun -> "Turn: ${g.turn}" to g.turn
-            is BoardWin -> "Winner:" to g.winner
+    ) {
+        val console = "Player:$p "
+        val (txt, player) = when (g) {
+            is BoardRun -> "Turn: " to g.turn
+            is BoardWin -> "Winner: " to g.winner
             is BoardDraw -> "Game tied" to null
             null -> "Start a new game" to null
         }
         val style: TextStyle = MaterialTheme.typography.h5
-        val height = with(LocalDensity.current){ style.fontSize.toDp() }
+        val height = with(LocalDensity.current) { style.fontSize.toDp() }
         Row {
-            Text(txt, color = MaterialTheme.colors.onPrimary, style = style)
+            if (player != null) Text(console + txt + player, color = MaterialTheme.colors.onPrimary, style = style)
+            else Text(txt, color = MaterialTheme.colors.onPrimary, style = style)
         }
-        StopWatchView(Modifier.height(height),sw)
+        StopWatchView(Modifier.height(height), sw)
     }
 }
 
 @Composable
 fun StopWatchView(modifier: Modifier, sw: StopWatch) {
-    Text(sw.formattedTime,
+    Text(
+        sw.formattedTime,
         modifier = modifier,
         style = MaterialTheme.typography.h6,
         color = MaterialTheme.colors.onPrimary
