@@ -95,7 +95,7 @@ fun mandatoryMovesQueen(
     p: Player, list: List<Position>, positions: List<Position>,
     possibleDiagonals: MutableList<Pair<Square, Square>>
 ) =
-    list.filter { it.piece == Queen(p) }.forEach { pos ->
+    list.filter { it.piece.player == Queen(p).player }.forEach { pos ->
         diagonalQueen(positions, pos, 1, -1, p, possibleDiagonals)
         diagonalQueen(positions, pos, 1, 1, p, possibleDiagonals)
         diagonalQueen(positions, pos, -1, 1, p, possibleDiagonals)
@@ -113,6 +113,10 @@ fun diagonalQueen(
         if (diagonals.size != size) break
         val sqr = "${aux.square.row.number + rowDif}${aux.square.column.symbol + colDif}".toSquareOrNull()
         aux = positions.firstOrNull { it.square == sqr }
-        if (diagonals.size == size && aux != null) break
+    }
+    if(size!=diagonals.size) {
+        val temp = diagonals[diagonals.lastIndex].second
+        diagonals.removeLast()
+        diagonals.add(Pair(pos.square,temp))
     }
 }

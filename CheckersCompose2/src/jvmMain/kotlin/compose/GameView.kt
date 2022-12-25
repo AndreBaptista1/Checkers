@@ -70,7 +70,7 @@ fun RowView(owner: Player?) {
             lineHeight = 75.sp
         )
         repeat(BOARD_DIM) { line ->
-            val i = if (owner == Player.W) line else BOARD_DIM - 1 - line
+            val i = line
             Text(
                 "${Column.values[i].symbol}",
                 modifier = Modifier.size(70.dp),
@@ -177,6 +177,23 @@ fun decidePiece(p: Char) = when (p) {
 @Composable
 fun HighlightMoves(pos:Position?,board: Board?):List<Pair<Square,Boolean>>{
     val list = pos?.piece?.owner?.let { board?.positions?.let { it1 -> mandatoryMovesCompose(it1, it) } }
+    val move = if(pos?.piece?.player== pos?.piece?.owner?.let { Queen(it).player }) pos?.let { HighlightQueen(it,board,list) }
+    else pos?.let { HighlightStone(it,board,list) }
+    return move as List<Pair<Square,Boolean>>
+}
+
+fun mandatoryMovesCompose(positions: List<Position>, p: Player):List<Pair<Square,Square>>{
+    val list = positions.filter {
+        it.piece != Stone(Player.NULL) &&
+                it.piece.player.lowercaseChar() == p.symbol
+    }
+    val possibleDiagonals = listOf<Pair<Square, Square>>().toMutableList()
+    mandatoryMovesStone(p, list, positions, possibleDiagonals)
+    mandatoryMovesQueen(p, list, positions, possibleDiagonals)
+    return possibleDiagonals
+}
+
+fun HighlightStone(pos:Position,board: Board?,list:List<Pair<Square, Square>>?):List<Pair<Square,Boolean>>{
     val moves= listOf<Pair<Square,Boolean>>().toMutableList()
     if(list?.size!=0) {
         val aux = list?.filter { pos.square == it.first }
@@ -193,14 +210,40 @@ fun HighlightMoves(pos:Position?,board: Board?):List<Pair<Square,Boolean>>{
     }
     return moves
 }
-
-fun mandatoryMovesCompose(positions: List<Position>, p: Player):List<Pair<Square,Square>>{
-    val list = positions.filter {
-        it.piece != Stone(Player.NULL) &&
-                it.piece.player.lowercaseChar() == p.symbol
+fun HighlightQueen(pos:Position,board: Board?,list:List<Pair<Square, Square>>?):List<Pair<Square,Boolean>>{
+    val moves= listOf<Pair<Square,Boolean>>().toMutableList()
+    val temp= listOf<Position>().toMutableList()
+    if(list?.size!=0) {
+        val aux = list?.filter { pos.square == it.first }
+        aux?.forEach { moves.add(Pair(it.second,true)) }
+    }else{
+        board?.positions?.let { mandatoryMovesQueen2(pos.piece.owner, it,temp) }
+        temp.forEach { moves.add(Pair(it.square,true)) }
     }
-    val possibleDiagonals = listOf<Pair<Square, Square>>().toMutableList()
-    mandatoryMovesStone(p, list, positions, possibleDiagonals)
-    mandatoryMovesQueen(p, list, positions, possibleDiagonals)
-    return possibleDiagonals
+    return moves
+}
+
+fun mandatoryMovesQueen2(
+    p: Player, list: List<Position>,
+    possibleMoves: MutableList<Position>
+) = list.filter { it.piece.player == Queen(p).player }.forEach { pos ->
+        diagonalQueen2(list, pos, 1, -1, possibleMoves)
+        diagonalQueen2(list, pos, 1, 1, possibleMoves)
+        diagonalQueen2(list, pos, -1, 1, possibleMoves)
+        diagonalQueen2(list, pos, -1, -1, possibleMoves)
+    }
+
+fun diagonalQueen2(
+    positions: List<Position>, pos: Position, rowDif: Int, colDif: Int,
+     diagonals: MutableList<Position>
+) {
+    var aux: Position? = pos
+    while (aux != null) {
+        val sqr = "${aux.square.row.number + rowDif}${aux.square.column.symbol + colDif}".toSquareOrNull()
+        aux = positions.firstOrNull { it.square == sqr }
+        if (aux != null) {
+            if (aux.piece.player != Player.NULL.symbol) break
+            diagonals.add(aux)
+        }
+    }
 }

@@ -23,11 +23,13 @@ class Queen(owner: Player) : Piece(owner) {
     override fun eat(list: List<Position>, r1: Int, r2: Int, c1: Int, c2: Int): Position? {
         val rowDif = if (r2 > r1) 1 else -1
         val colDif = if (c2 > c1) 1 else -1
+        val final = "$r2${c2.indexToColumn().symbol}".toSquareOrNull()
         var i = rowDif
         var j = colDif
         while (r2 != abs(i) || c2 != abs(j)) {
             val sqr = "${r1 + i}${c1.indexToColumn().symbol + j}".toSquareOrNull()
                 ?: throw IllegalArgumentException("Not a Valid Square")
+            if(sqr==final) return null
             val aux = list.first { it.square == sqr }
             val next = "${sqr.row.number + rowDif}${sqr.column.symbol + colDif}".toSquareOrNull()
                 ?: throw IllegalArgumentException("Not a Valid Square")
@@ -35,7 +37,7 @@ class Queen(owner: Player) : Piece(owner) {
             if (aux.piece.player != Stone(Player.NULL).player &&
                 aux.piece.player.lowercaseChar() != player.lowercaseChar() &&
                 aux2.piece.player == Stone(Player.NULL).player
-            ) {
+            ){
                 return Position(aux.square, Stone(Player.NULL))
             }
             if (aux.piece.player != Stone(Player.NULL).player && aux2.piece.player != Stone(Player.NULL).player)
