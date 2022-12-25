@@ -57,8 +57,8 @@ fun FrameWindowScope.MainMenu(onNew: GameState, onExit: () -> Unit) {
             Item("Exit", onClick = onExit)
         }
         Menu("Options", mnemonic='O'){
-            Item("Show targets", onClick= { onNew.showTargets.value=!onNew.showTargets.value })
-            Item("Auto-refresh", onClick= { onNew.autoRefresh.value=!onNew.autoRefresh.value })
+            CheckboxItem("Show targets",  checked = onNew.showTargets.value , onCheckedChange = { onNew.showTargets.value=it })
+            CheckboxItem("Auto-refresh", checked = onNew.autoRefresh.value , onCheckedChange = { onNew.autoRefresh.value=it })
         }
     }
 }
