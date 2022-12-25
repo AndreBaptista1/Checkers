@@ -88,7 +88,8 @@ class BoardRun(
                     positions, sqr.row.index,
                     sqr2.row.index, sqr.column.index, sqr2.column.index
                 )
-                require(posEat.piece.player!=Player.NULL.symbol) { "Can't Move There" }
+                val temp = positions.firstOrNull{ it.square==posEat.square}
+                require(temp!=null && temp.piece.player!=Player.NULL.symbol) { "Can't Move There" }
                 positions.filter { it != aux && it != aux2 && it.square != posEat.square } + posf +
                         posEat + Position(sqr, Stone(Player.NULL))
             }
