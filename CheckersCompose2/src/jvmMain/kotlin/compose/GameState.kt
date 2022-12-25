@@ -12,23 +12,35 @@ class GameState(val scope: CoroutineScope, val Storage: StorageAsync<String, Boa
     private var jobRefresh: Job? = null
     val gameState: MutableState<GameAsync?> = mutableStateOf(null)
     val messageState: MutableState<String?> = mutableStateOf(null)
+    val autoRefresh: MutableState<Boolean> = mutableStateOf(false)
+    val showTargets: MutableState<Boolean> = mutableStateOf(false)
     val stopWatch = StopWatch()
 
     fun startGame(name: String) {
         scope.launch {
-            gameState.value = compose.startGame(name, Storage)
+            gameState.value = startGame(name, Storage)
             stopWatch.reset()
             stopWatch.start()
             jobRefresh = scope.launch {
                 val (game, setGame) = gameState
                 if (game != null) {
                     while (true) {
-                        delay(500)
+                        delay(3000)
                         val newBoard = Storage.load(game.name)
-                        if (newBoard != null && newBoard.mvs != game.board.mvs)
+                        if (newBoard != null && newBoard.mvs != game.board.mvs && autoRefresh.value)
                             setGame(game.copy(board = newBoard))
                     }
                 }
+            }
+        }
+    }
+
+    fun refresh(){
+        jobRefresh = scope.launch {
+            val (game, setGame) = gameState
+            if (game != null) {
+                    val newBoard = Storage.load(game.name)
+                    if (newBoard != null && newBoard.mvs != game.board.mvs) setGame(game.copy(board = newBoard))
             }
         }
     }

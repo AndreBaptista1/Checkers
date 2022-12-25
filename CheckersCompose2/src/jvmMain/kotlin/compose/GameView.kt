@@ -10,6 +10,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -52,9 +54,9 @@ fun DialogMessage(msg: String?, onClose: () -> Unit) {
 
 
 @Composable
-fun BoardView(board: Board?, owner: Player?, onCellClick: (Position, Position) -> Unit) {
+fun BoardView(board: Board?, owner: Player?, gameState: Boolean, onCellClick: (Position, Position) -> Unit) {
     RowView(owner)
-    ColumnView(board, owner, onCellClick)
+    ColumnView(board, owner, gameState, onCellClick)
 }
 
 @Composable
@@ -81,7 +83,7 @@ fun RowView(owner: Player?) {
 }
 
 @Composable
-fun ColumnView(board: Board?, owner: Player?, onCellClick: (Position, Position) -> Unit) {
+fun ColumnView(board: Board?, owner: Player?, gameState:Boolean, onCellClick: (Position, Position) -> Unit) {
     val from: MutableState<Position?> = remember { mutableStateOf(null) }
     val to: MutableState<Position?> = remember { mutableStateOf(null) }
     Column {
@@ -99,7 +101,7 @@ fun ColumnView(board: Board?, owner: Player?, onCellClick: (Position, Position) 
                     val j = if (owner == Player.W) line else BOARD_DIM - line - 1
                     val sqr = Square(j, col)
                     val move = board?.positions?.first { it.square == sqr }
-                    DrawBoard(move, from, to, onCellClick)
+                    DrawBoard(move, from, to, onCellClick,board,gameState)
                 }
             }
         }
@@ -111,10 +113,13 @@ fun DrawBoard(
     move: Position?,
     from: MutableState<Position?>,
     to: MutableState<Position?>,
-    onCellClick: (Position, Position) -> Unit
+    onCellClick: (Position, Position) -> Unit,
+    board: Board?,
+    gameState: Boolean
 ) {
+    val h = if(from.value!=null && gameState) HighlightMoves(from.value,board) else null
     move?.piece?.player?.let {
-        Cell(it, move) { pos ->
+        Cell(it, move,h) { pos ->
             if (from.value == null || pos.piece.owner == from.value?.piece?.owner) {
                 if (pos.piece.owner != Player.NULL) {
                     from.value = pos
@@ -134,13 +139,22 @@ fun DrawBoard(
 }
 
 @Composable
-fun Cell(player: Char, position: Position, onClick: (Position) -> Unit) {
+fun Cell(player: Char, position: Position,h:List<Pair<Square,Boolean>>?, onClick: (Position) -> Unit) {
+    val aux = h?.firstOrNull{ it.first == position.square}
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = if (position.square.black)
-            Modifier.size(70.dp).border(2.dp, Color.Gray).background(LBROWN).clickable(onClick = {
-                onClick(position)
-            })
+        modifier = if (position.square.black) {
+            if(aux!=null){
+                Modifier.size(70.dp).border(2.dp, Color.Yellow).background(LBROWN).clickable(onClick = {
+                    onClick(position)
+                })
+            }
+            else{
+                Modifier.size(70.dp).border(2.dp, Color.Gray).background(LBROWN).clickable(onClick = {
+                    onClick(position)
+                })
+            }
+        }
         else Modifier.size(70.dp).border(2.dp, Color.Gray).background(BEIGE)
     ) {
         val name = decidePiece(player)
@@ -158,4 +172,35 @@ fun decidePiece(p: Char) = when (p) {
     'B' -> "piece_bk.png"
     'W' -> "piece_wk.png"
     else -> ""
+}
+
+@Composable
+fun HighlightMoves(pos:Position?,board: Board?):List<Pair<Square,Boolean>>{
+    val list = pos?.piece?.owner?.let { board?.positions?.let { it1 -> mandatoryMovesCompose(it1, it) } }
+    val moves= listOf<Pair<Square,Boolean>>().toMutableList()
+    if(list?.size!=0) {
+        val aux = list?.filter { pos.square == it.first }
+        aux?.forEach { moves.add(Pair(it.second,true)) }
+    }else{
+        val sqr1 = if(pos.piece.owner ==Player.W)
+            "${pos.square.row.number+1}${pos.square.column.symbol+1}".toSquareOrNull()
+        else "${pos.square.row.number.minus(1)}${pos.square.column.symbol.plus(1)}".toSquareOrNull()
+        val sqr2 = if(pos.piece.owner ==Player.W)
+            "${pos.square.row.number+1}${pos.square.column.symbol-1}".toSquareOrNull()
+        else "${pos.square.row.number.minus(1)}${pos.square.column.symbol.minus(1)}".toSquareOrNull()
+        val aux = board?.positions?.filter{sqr1==it.square || sqr2==it.square}
+        aux?.forEach { moves.add(Pair(it.square,true)) }
+    }
+    return moves
+}
+
+fun mandatoryMovesCompose(positions: List<Position>, p: Player):List<Pair<Square,Square>>{
+    val list = positions.filter {
+        it.piece != Stone(Player.NULL) &&
+                it.piece.player.lowercaseChar() == p.symbol
+    }
+    val possibleDiagonals = listOf<Pair<Square, Square>>().toMutableList()
+    mandatoryMovesStone(p, list, positions, possibleDiagonals)
+    mandatoryMovesQueen(p, list, positions, possibleDiagonals)
+    return possibleDiagonals
 }

@@ -1,6 +1,8 @@
 package compose
 
 import Async.FileStorageAsync
+import Async.StorageAsync
+import Storage.Storage
 import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.MaterialTheme
@@ -11,6 +13,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.window.*
+import checkergame.Board
 import checkergame.BoardRun
 import composeStorage.BoardSerializer
 
@@ -30,7 +33,8 @@ fun FrameWindowScope.CheckersApp(onExit: () -> Unit) {
             initGameView()
         } else {
             StatusBar(viewModel.gameState.value?.board, viewModel.gameState.value?.player, viewModel.stopWatch)
-            BoardView(viewModel.gameState.value?.board, viewModel.gameState.value?.player, viewModel::play)
+            BoardView(viewModel.gameState.value?.board, viewModel.gameState.value?.player,
+                viewModel.showTargets.value, viewModel::play)
         }
         DialogMessage(viewModel.messageState.value, viewModel::dismissMessage)
     }
@@ -47,13 +51,14 @@ fun FrameWindowScope.MainMenu(onNew: GameState, onExit: () -> Unit) {
             setNewGameDialog(false)
         }
     MenuBar {
-        Menu("Checkers", mnemonic = 'C') {
-            Item("New", onClick = { setNewGameDialog(true) })
+        Menu("Game", mnemonic= 'G') {
+            Item("Start", onClick = { setNewGameDialog(true) })
+            Item("Refresh", onClick = { onNew.refresh() })
             Item("Exit", onClick = onExit)
+        }
+        Menu("Options", mnemonic='O'){
+            Item("Show targets", onClick= { onNew.showTargets.value=!onNew.showTargets.value })
+            Item("Auto-refresh", onClick= { onNew.autoRefresh.value=!onNew.autoRefresh.value })
         }
     }
 }
-
-
-
-

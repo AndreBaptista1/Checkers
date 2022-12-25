@@ -21,5 +21,4 @@ suspend fun GameAsync.play(storageAsync: StorageAsync<String, Board>, from: Posi
     val board = this.board.play(from.square, to.square, this.player)
     storageAsync.save(this.name, board)
     return this.copy(board = board)
-
 }
