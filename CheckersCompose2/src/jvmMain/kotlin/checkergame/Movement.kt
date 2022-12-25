@@ -69,7 +69,7 @@ fun mandatoryMovesStone(
     p: Player, list: List<Position>, positions: List<Position>,
     diagonals: MutableList<Pair<Square, Square>>
 ) =
-    list.filter { it.piece != Queen(p) }.forEach { pos ->
+    list.filter { it.piece.player != Queen(p).player }.forEach { pos ->
         diagonal(positions, pos, 1, -1, p, diagonals)
         diagonal(positions, pos, 1, 1, p, diagonals)
         diagonal(positions, pos, -1, 1, p, diagonals)
