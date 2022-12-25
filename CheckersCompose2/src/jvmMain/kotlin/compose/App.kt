@@ -53,7 +53,7 @@ fun FrameWindowScope.MainMenu(onNew: GameState, onExit: () -> Unit) {
     MenuBar {
         Menu("Game", mnemonic= 'G') {
             Item("Start", onClick = { setNewGameDialog(true) })
-            Item("Refresh", onClick = { onNew.refresh() })
+            Item("Refresh", enabled = (onNew.gameState.value != null) ,onClick = { onNew.refresh() })
             Item("Exit", onClick = onExit)
         }
         Menu("Options", mnemonic='O'){
