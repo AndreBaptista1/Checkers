@@ -2,6 +2,7 @@ package compose
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -143,7 +144,7 @@ fun Cell(player: Char, position: Position,h:List<Pair<Square,Boolean>>?, onClick
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = if (position.square.black) {
             if(aux!=null){
-                Modifier.size(70.dp).border(2.dp, Color.Yellow).background(LBROWN).clickable(onClick = {
+                Modifier.size(70.dp).border(5.dp, Color.Yellow,shape= CircleShape).background(LBROWN).clickable(onClick = {
                     onClick(position)
                 })
             }
