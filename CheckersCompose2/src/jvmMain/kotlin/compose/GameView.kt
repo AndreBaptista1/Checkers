@@ -10,8 +10,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -55,12 +53,12 @@ fun DialogMessage(msg: String?, onClose: () -> Unit) {
 
 @Composable
 fun BoardView(board: Board?, owner: Player?, gameState: Boolean, onCellClick: (Position, Position) -> Unit) {
-    RowView(owner)
+    RowView()
     ColumnView(board, owner, gameState, onCellClick)
 }
 
 @Composable
-fun RowView(owner: Player?) {
+fun RowView() {
     Row {
         Text(
             "",
@@ -206,10 +204,11 @@ fun HighlightStone(pos:Position,board: Board?,list:List<Pair<Square, Square>>?):
             "${pos.square.row.number+1}${pos.square.column.symbol-1}".toSquareOrNull()
         else "${pos.square.row.number.minus(1)}${pos.square.column.symbol.minus(1)}".toSquareOrNull()
         val aux = board?.positions?.filter{sqr1==it.square || sqr2==it.square}
-        aux?.forEach { moves.add(Pair(it.square,true)) }
+        aux?.forEach { if(it.piece.player!=pos.piece.player) moves.add(Pair(it.square,true)) }
     }
     return moves
 }
+
 fun HighlightQueen(pos:Position,board: Board?,list:List<Pair<Square, Square>>?):List<Pair<Square,Boolean>>{
     val moves= listOf<Pair<Square,Boolean>>().toMutableList()
     val temp= listOf<Position>().toMutableList()
@@ -217,23 +216,23 @@ fun HighlightQueen(pos:Position,board: Board?,list:List<Pair<Square, Square>>?):
         val aux = list?.filter { pos.square == it.first }
         aux?.forEach { moves.add(Pair(it.second,true)) }
     }else{
-        board?.positions?.let { mandatoryMovesQueen2(pos.piece.owner, it,temp) }
+        board?.positions?.let { HighlightMovesQueen2(pos.piece.owner, it,temp) }
         temp.forEach { moves.add(Pair(it.square,true)) }
     }
     return moves
 }
 
-fun mandatoryMovesQueen2(
+fun HighlightMovesQueen2(
     p: Player, list: List<Position>,
     possibleMoves: MutableList<Position>
 ) = list.filter { it.piece.player == Queen(p).player }.forEach { pos ->
-        diagonalQueen2(list, pos, 1, -1, possibleMoves)
-        diagonalQueen2(list, pos, 1, 1, possibleMoves)
-        diagonalQueen2(list, pos, -1, 1, possibleMoves)
-        diagonalQueen2(list, pos, -1, -1, possibleMoves)
+        HighlightDiagonalQueen(list, pos, 1, -1, possibleMoves)
+        HighlightDiagonalQueen(list, pos, 1, 1, possibleMoves)
+        HighlightDiagonalQueen(list, pos, -1, 1, possibleMoves)
+        HighlightDiagonalQueen(list, pos, -1, -1, possibleMoves)
     }
 
-fun diagonalQueen2(
+fun HighlightDiagonalQueen(
     positions: List<Position>, pos: Position, rowDif: Int, colDif: Int,
      diagonals: MutableList<Position>
 ) {

@@ -33,8 +33,10 @@ fun FrameWindowScope.CheckersApp(onExit: () -> Unit) {
             initGameView()
         } else {
             StatusBar(viewModel.gameState.value?.board, viewModel.gameState.value?.player, viewModel.stopWatch)
-            BoardView(viewModel.gameState.value?.board, viewModel.gameState.value?.player,
-                viewModel.showTargets.value, viewModel::play)
+            BoardView(
+                viewModel.gameState.value?.board, viewModel.gameState.value?.player,
+                viewModel.showTargets.value, viewModel::play
+            )
         }
         DialogMessage(viewModel.messageState.value, viewModel::dismissMessage)
     }
@@ -51,14 +53,20 @@ fun FrameWindowScope.MainMenu(onNew: GameState, onExit: () -> Unit) {
             setNewGameDialog(false)
         }
     MenuBar {
-        Menu("Game", mnemonic= 'G') {
+        Menu("Game", mnemonic = 'G') {
             Item("Start", onClick = { setNewGameDialog(true) })
-            Item("Refresh", enabled = (onNew.gameState.value != null) ,onClick = { onNew.refresh() })
+            Item("Refresh", enabled = (onNew.gameState.value != null), onClick = { onNew.refresh() })
             Item("Exit", onClick = onExit)
         }
-        Menu("Options", mnemonic='O'){
-            CheckboxItem("Show targets",  checked = onNew.showTargets.value , onCheckedChange = { onNew.showTargets.value=it })
-            CheckboxItem("Auto-refresh", checked = onNew.autoRefresh.value , onCheckedChange = { onNew.autoRefresh.value=it })
+        Menu("Options", mnemonic = 'O') {
+            CheckboxItem(
+                "Show targets",
+                checked = onNew.showTargets.value,
+                onCheckedChange = { onNew.showTargets.value = it })
+            CheckboxItem(
+                "Auto-refresh",
+                checked = onNew.autoRefresh.value,
+                onCheckedChange = { onNew.autoRefresh.value = it })
         }
     }
 }

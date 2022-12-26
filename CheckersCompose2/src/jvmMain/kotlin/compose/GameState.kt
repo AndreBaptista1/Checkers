@@ -12,8 +12,8 @@ class GameState(val scope: CoroutineScope, val Storage: StorageAsync<String, Boa
     private var jobRefresh: Job? = null
     val gameState: MutableState<GameAsync?> = mutableStateOf(null)
     val messageState: MutableState<String?> = mutableStateOf(null)
-    val autoRefresh: MutableState<Boolean> = mutableStateOf(false)
-    val showTargets: MutableState<Boolean> = mutableStateOf(false)
+    val autoRefresh: MutableState<Boolean> = mutableStateOf(true)
+    val showTargets: MutableState<Boolean> = mutableStateOf(true)
     val stopWatch = StopWatch()
 
     fun startGame(name: String) {
