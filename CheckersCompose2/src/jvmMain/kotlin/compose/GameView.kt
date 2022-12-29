@@ -27,6 +27,8 @@ val BEIGE = Color(240, 235, 210)
 
 val LBROWN = Color(129, 97, 62)
 
+val MOSS = Color(138, 154, 91)
+
 @Composable
 fun initGameView() {
     Box(
@@ -72,7 +74,7 @@ fun RowView() {
             val i = line
             Text(
                 "${Column.values[i].symbol}",
-                modifier = Modifier.size(70.dp),
+                modifier = Modifier.background(MOSS).size(70.dp),
                 fontSize = 2.em,
                 textAlign = TextAlign.Center,
                 lineHeight = 75.sp
@@ -91,7 +93,7 @@ fun ColumnView(board: Board?, owner: Player?, gameState:Boolean, onCellClick: (P
                 val i = if (owner == Player.W) BOARD_DIM - line else line + 1
                 Text(
                     i.toString(),
-                    modifier = Modifier.size(67.dp),
+                    modifier = Modifier.background(MOSS).size(67.dp),
                     fontSize = 2.em,
                     textAlign = TextAlign.Center,
                     lineHeight = 75.sp
@@ -100,7 +102,7 @@ fun ColumnView(board: Board?, owner: Player?, gameState:Boolean, onCellClick: (P
                     val j = if (owner == Player.W) line else BOARD_DIM - line - 1
                     val sqr = Square(j, col)
                     val move = board?.positions?.first { it.square == sqr }
-                    DrawBoard(move, from, to, onCellClick,board,gameState)
+                    DrawBoard(move, from, to, onCellClick,board,owner,gameState)
                 }
             }
         }
@@ -114,13 +116,14 @@ fun DrawBoard(
     to: MutableState<Position?>,
     onCellClick: (Position, Position) -> Unit,
     board: Board?,
+    owner: Player?,
     gameState: Boolean
 ) {
     val h = if(from.value!=null && gameState) HighlightMoves(from.value,board) else null
     move?.piece?.player?.let {
         Cell(it, move,h) { pos ->
             if (from.value == null || pos.piece.owner == from.value?.piece?.owner) {
-                if (pos.piece.owner != Player.NULL) {
+                if (pos.piece.owner != Player.NULL && pos.piece.player.lowercaseChar()==owner?.symbol) {
                     from.value = pos
                 }
             } else if (to.value == null) {
@@ -138,7 +141,7 @@ fun DrawBoard(
 }
 
 @Composable
-fun Cell(player: Char, position: Position,h:List<Pair<Square,Boolean>>?, onClick: (Position) -> Unit) {
+fun Cell(player: Char, position: Position, h:List<Pair<Square,Boolean>>?, onClick: (Position) -> Unit) {
     val aux = h?.firstOrNull{ it.first == position.square}
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
