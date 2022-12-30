@@ -27,8 +27,6 @@ val BEIGE = Color(240, 235, 210)
 
 val LBROWN = Color(129, 97, 62)
 
-val MOSS = Color(138, 154, 91)
-
 @Composable
 fun initGameView() {
     Box(
@@ -74,7 +72,7 @@ fun RowView() {
             val i = line
             Text(
                 "${Column.values[i].symbol}",
-                modifier = Modifier.background(MOSS).size(70.dp),
+                modifier = Modifier.size(70.dp),
                 fontSize = 2.em,
                 textAlign = TextAlign.Center,
                 lineHeight = 75.sp
@@ -93,7 +91,7 @@ fun ColumnView(board: Board?, owner: Player?, gameState:Boolean, onCellClick: (P
                 val i = if (owner == Player.W) BOARD_DIM - line else line + 1
                 Text(
                     i.toString(),
-                    modifier = Modifier.background(MOSS).size(67.dp),
+                    modifier = Modifier.size(67.dp),
                     fontSize = 2.em,
                     textAlign = TextAlign.Center,
                     lineHeight = 75.sp
@@ -121,9 +119,9 @@ fun DrawBoard(
 ) {
     val h = if(from.value!=null && gameState) HighlightMoves(from.value,board) else null
     move?.piece?.player?.let {
-        Cell(it, move,h) { pos ->
+        Cell(it, move,h,from.value) { pos ->
             if (from.value == null || pos.piece.owner == from.value?.piece?.owner) {
-                if (pos.piece.owner != Player.NULL && pos.piece.player.lowercaseChar()==owner?.symbol) {
+                if (pos.piece.player != Player.NULL.symbol && pos.piece.player.lowercaseChar()==owner?.symbol) {
                     from.value = pos
                 }
             } else if (to.value == null) {
@@ -141,23 +139,28 @@ fun DrawBoard(
 }
 
 @Composable
-fun Cell(player: Char, position: Position, h:List<Pair<Square,Boolean>>?, onClick: (Position) -> Unit) {
-    val aux = h?.firstOrNull{ it.first == position.square}
+fun Cell(player: Char, position: Position,h:List<Square>?,from: Position?, onClick: (Position) -> Unit) {
+    val aux = h?.firstOrNull{ it == position.square}
+    val pressed = position==from
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = if (position.square.black) {
-            if(aux!=null){
-                Modifier.size(70.dp).border(5.dp, Color.Yellow,shape= CircleShape).background(LBROWN).clickable(onClick = {
+        modifier = when {
+            position.square.black -> {
+                if(aux!=null){
+                    Modifier.size(70.dp).border(5.dp, Color.Yellow,shape= CircleShape).background(LBROWN).clickable(onClick = {
+                        onClick(position)
+                    })
+                }
+                else if(pressed){
+                    Modifier.size(70.dp).border(2.dp, Color.Red).background(LBROWN).clickable(onClick = {
+                        onClick(position)
+                    })
+                } else Modifier.size(70.dp).border(2.dp, Color.Gray).background(LBROWN).clickable(onClick = {
                     onClick(position)
                 })
             }
-            else{
-                Modifier.size(70.dp).border(2.dp, Color.Gray).background(LBROWN).clickable(onClick = {
-                    onClick(position)
-                })
-            }
+            else -> Modifier.size(70.dp).background(BEIGE)
         }
-        else Modifier.size(70.dp).border(2.dp, Color.Gray).background(BEIGE)
     ) {
         val name = decidePiece(player)
         if (name != "") Image(
@@ -177,11 +180,11 @@ fun decidePiece(p: Char) = when (p) {
 }
 
 @Composable
-fun HighlightMoves(pos:Position?,board: Board?):List<Pair<Square,Boolean>>{
+fun HighlightMoves(pos:Position?,board: Board?):List<Square>{
     val list = pos?.piece?.owner?.let { board?.positions?.let { it1 -> mandatoryMovesCompose(it1, it) } }
     val move = if(pos?.piece?.player== pos?.piece?.owner?.let { Queen(it).player }) pos?.let { HighlightQueen(it,board,list) }
     else pos?.let { HighlightStone(it,board,list) }
-    return move as List<Pair<Square,Boolean>>
+    return move as List<Square>
 }
 
 fun mandatoryMovesCompose(positions: List<Position>, p: Player):List<Pair<Square,Square>>{
@@ -195,11 +198,11 @@ fun mandatoryMovesCompose(positions: List<Position>, p: Player):List<Pair<Square
     return possibleDiagonals
 }
 
-fun HighlightStone(pos:Position,board: Board?,list:List<Pair<Square, Square>>?):List<Pair<Square,Boolean>>{
-    val moves= listOf<Pair<Square,Boolean>>().toMutableList()
+fun HighlightStone(pos:Position,board: Board?,list:List<Pair<Square, Square>>?):List<Square>{
+    val moves= listOf<Square>().toMutableList()
     if(list?.size!=0) {
         val aux = list?.filter { pos.square == it.first }
-        aux?.forEach { moves.add(Pair(it.second,true)) }
+        aux?.forEach { moves.add(it.second) }
     }else{
         val sqr1 = if(pos.piece.owner ==Player.W)
             "${pos.square.row.number+1}${pos.square.column.symbol+1}".toSquareOrNull()
@@ -208,20 +211,20 @@ fun HighlightStone(pos:Position,board: Board?,list:List<Pair<Square, Square>>?):
             "${pos.square.row.number+1}${pos.square.column.symbol-1}".toSquareOrNull()
         else "${pos.square.row.number.minus(1)}${pos.square.column.symbol.minus(1)}".toSquareOrNull()
         val aux = board?.positions?.filter{sqr1==it.square || sqr2==it.square}
-        aux?.forEach { if(it.piece.player!=pos.piece.player) moves.add(Pair(it.square,true)) }
+        aux?.forEach { if(it.piece.player!=pos.piece.player) moves.add(it.square) }
     }
     return moves
 }
 
-fun HighlightQueen(pos:Position,board: Board?,list:List<Pair<Square, Square>>?):List<Pair<Square,Boolean>>{
-    val moves= listOf<Pair<Square,Boolean>>().toMutableList()
+fun HighlightQueen(pos:Position,board: Board?,list:List<Pair<Square, Square>>?):List<Square>{
+    val moves= listOf<Square>().toMutableList()
     val temp= listOf<Position>().toMutableList()
     if(list?.size!=0) {
         val aux = list?.filter { pos.square == it.first }
-        aux?.forEach { moves.add(Pair(it.second,true)) }
+        aux?.forEach { moves.add(it.second) }
     }else{
         board?.positions?.let { HighlightMovesQueen2(pos.piece.owner, it,temp) }
-        temp.forEach { moves.add(Pair(it.square,true)) }
+        temp.forEach { moves.add(it.square) }
     }
     return moves
 }

@@ -46,8 +46,6 @@ BoardRun
 4b;-
 4d;-
 5e;-
-3e;w
-2d;-
 6d;-
 7c;-
 5a;-
@@ -61,7 +59,9 @@ BoardRun
 1e;-
 6f;b
 7g;-
-4f;B
 8b;-
+2d;-
+3e;w
+4f;B
 1
 B

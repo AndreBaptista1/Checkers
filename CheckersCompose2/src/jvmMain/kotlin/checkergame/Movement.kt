@@ -112,7 +112,7 @@ fun diagonalQueen(
         val temp = aux
         val sqr = "${aux.square.row.number + rowDif}${aux.square.column.symbol + colDif}".toSquareOrNull()
         aux = positions.firstOrNull { it.square == sqr }
-        if(aux!=null && temp.piece.player!=Player.NULL.symbol && aux.piece.player !=Player.NULL.symbol) break
+        if(aux!=null && temp.piece.player!=Player.NULL.symbol && aux.piece.player==Player.NULL.symbol) break
         diagonal(positions, temp, rowDif, colDif, p, diagonals)
         if (diagonals.size != size) break
     }
