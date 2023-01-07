@@ -1,3 +1,5 @@
+package Main
+
 import androidx.compose.material.MaterialTheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.DpSize

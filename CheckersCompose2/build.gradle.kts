@@ -38,7 +38,8 @@ kotlin {
 
 compose.desktop {
     application {
-        mainClass = "MainKt"
+        mainClass = "Main.MainKt"
+        //mainClass = "CheckersCompose2.src.jvmMain.kotlin.Main.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "CheckersCompose2"

@@ -1,5 +1,6 @@
 package Async
 
+import com.mongodb.client.MongoDatabase
 import org.litote.kmongo.coroutine.*
 import org.litote.kmongo.deleteOneById
 import org.litote.kmongo.findOneById
@@ -7,10 +8,10 @@ import org.litote.kmongo.replaceOneById
 
 class DocAsync(val _id: String, val data: String)
 
-abstract class MongoStorageAsync<T>(
+class MongoStorageAsync<T>(
     private val collectionName: String,
     private val factory: (String) -> T,
-    private val serializerAsync: StringSerializer<T>,
+    override val serializer: StringSerializer<T>,
     db: CoroutineDatabase
 ) : StorageAsync<String, T> {
     private val collection = db.getCollection<DocAsync>(collectionName)
