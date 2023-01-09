@@ -17,14 +17,14 @@ val gridLineSize = 4.dp
 val gridViewSize = cellViewSize * (BOARD_DIM + 1) + gridLineSize * (BOARD_DIM - 1)
 
 @Composable
-fun StatusBar(g: Board?, p: Player?, sw: StopWatch) {
+fun StatusBar(g: Board?, p: Player?, sw: StopWatch, name:String?) {
     Row(
         Modifier
             .background(MaterialTheme.colors.primary)
             .width(gridViewSize),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        val console = "Player:$p "
+        val console = "Game: $name Player: $p "
         val (txt, player) = when (g) {
             is BoardRun -> "Turn: " to g.turn
             is BoardWin -> "Winner: " to g.winner

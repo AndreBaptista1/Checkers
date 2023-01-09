@@ -31,7 +31,7 @@ fun FrameWindowScope.CheckersApp(onExit: () -> Unit) {
         if (viewModel.gameState.value?.board == null) {
             initGameView()
         } else {
-            StatusBar(viewModel.gameState.value?.board, viewModel.gameState.value?.player, viewModel.stopWatch)
+            StatusBar(viewModel.gameState.value?.board, viewModel.gameState.value?.player, viewModel.stopWatch, viewModel.gameState.value?.name)
             BoardView(
                 viewModel.gameState.value?.board, viewModel.gameState.value?.player,
                 viewModel.showTargets.value, viewModel::play
