@@ -231,7 +231,7 @@ fun HighlightStone(pos: Position, board: Board?, list: List<Pair<Square, Square>
             "${pos.square.row.number + 1}${pos.square.column.symbol - 1}".toSquareOrNull()
         else "${pos.square.row.number.minus(1)}${pos.square.column.symbol.minus(1)}".toSquareOrNull()
         val aux = board?.positions?.filter { sqr1 == it.square || sqr2 == it.square }
-        aux?.forEach { if (it.piece.player != pos.piece.player) moves.add(it.square) }
+        aux?.forEach { if (it.piece.player.lowercaseChar() != pos.piece.player.lowercaseChar()) moves.add(it.square) }
     }
     return moves
 }
@@ -243,13 +243,13 @@ fun HighlightQueen(pos: Position, board: Board?, list: List<Pair<Square, Square>
         val aux = list?.filter { pos.square == it.first }
         aux?.forEach { moves.add(it.second) }
     } else {
-        board?.positions?.let { HighlightMovesQueen2(pos.piece.owner, it, temp) }
+        board?.positions?.let { HighlightMovesQueen(pos.piece.owner, it, temp) }
         temp.forEach { moves.add(it.square) }
     }
     return moves
 }
 
-fun HighlightMovesQueen2(
+fun HighlightMovesQueen(
     p: Player, list: List<Position>,
     possibleMoves: MutableList<Position>
 ) = list.filter { it.piece.player == Queen(p).player }.forEach { pos ->

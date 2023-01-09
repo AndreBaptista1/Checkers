@@ -79,6 +79,7 @@ class BoardRun(
         require(aux2.piece.player == Player.NULL.symbol) { "Position $sqr2 is occupied" }
         mandatoryMoves(positions, sqr, sqr2, turn)
         val posf = pieceMove(aux, aux2)
+        var eatSecond = false
         val list = when {
             abs(sqr.column.index - sqr2.column.index) == 1 -> positions.filter { it != aux && it != aux2 } +
                     posf + Position(sqr, Stone(Player.NULL))
@@ -90,8 +91,10 @@ class BoardRun(
                 )
                 val temp = positions.firstOrNull{ it.square==posEat.square}
                 require(temp!=null && temp.piece.player!=Player.NULL.symbol) { "Can't Move There" }
-                positions.filter { it != aux && it != aux2 && it.square != posEat.square } + posf +
+                val auxList = positions.filter { it != aux && it != aux2 && it.square != posEat.square } + posf +
                         posEat + Position(sqr, Stone(Player.NULL))
+                eatSecond = checkSecondEat(sqr,auxList)
+                auxList
             }
 
             else -> {
@@ -101,18 +104,48 @@ class BoardRun(
                 if (posEatQueen == null) positions.filter { it != aux && it != aux2 } + posf + Position(
                     sqr, Stone(Player.NULL)
                 )
-                else positions.filter { it != aux && it != aux2 && it.square != posEatQueen.square } + posf +
-                        posEatQueen + Position(sqr, Stone(Player.NULL))
+                else {
+                    val auxList = positions.filter { it != aux && it != aux2 && it.square != posEatQueen.square } + posf +
+                            posEatQueen + Position(sqr, Stone(Player.NULL))
+                    eatSecond = checkSecondEat(sqr2,auxList)
+                    auxList
+                }
             }
         }
         val temp = moves + 1
         return when {
             checkWin(list) -> BoardWin(list, p, temp)
             MAX_MOVES + 1 == moves -> BoardDraw(list, p, temp)
+            eatSecond -> BoardRun(list, p, temp)
             else -> BoardRun(list, p.turn(), temp)
         }
     }
 
     private fun checkWin(list: List<Position>) = list.none { it.piece.player == Player.W.symbol } ||
             list.none { it.piece.player == Player.B.symbol }
+}
+
+fun checkSecondEat(sqr: Square,list: List<Position>):Boolean{
+    val pos = list.first { sqr == it.square }
+    val move = if(pos.piece.player==Queen(pos.piece.owner).player) checkSecondEatQueen(pos,list)
+        else checkSecondEatStone(pos,list)
+    return move.isNotEmpty()
+}
+
+fun checkSecondEatQueen(pos: Position,list: List<Position>):List<Pair<Square,Square>>{
+    val possibleDiagonals = listOf<Pair<Square, Square>>().toMutableList()
+    diagonalQueen(list, pos, 1, -1, pos.piece.owner, possibleDiagonals)
+    diagonalQueen(list, pos, 1, 1, pos.piece.owner, possibleDiagonals)
+    diagonalQueen(list, pos, -1, 1, pos.piece.owner, possibleDiagonals)
+    diagonalQueen(list, pos, -1, -1, pos.piece.owner, possibleDiagonals)
+    return possibleDiagonals
+}
+
+fun checkSecondEatStone(pos: Position,list: List<Position>):List<Pair<Square,Square>>{
+    val possibleDiagonals = listOf<Pair<Square, Square>>().toMutableList()
+    diagonal(list, pos, 1, -1, pos.piece.owner, possibleDiagonals)
+    diagonal(list, pos, 1, 1, pos.piece.owner, possibleDiagonals)
+    diagonal(list, pos, -1, 1, pos.piece.owner, possibleDiagonals)
+    diagonal(list, pos, -1, -1, pos.piece.owner, possibleDiagonals)
+    return possibleDiagonals
 }

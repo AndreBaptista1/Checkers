@@ -1,5 +1,6 @@
 package compose
 
+import Async.FileStorageAsync
 import Async.MongoDB
 import Async.MongoStorageAsync
 import androidx.compose.desktop.ui.tooling.preview.Preview
@@ -16,13 +17,13 @@ import composeStorage.BoardSerializer
 @Composable
 @Preview
 fun FrameWindowScope.CheckersApp(onExit: () -> Unit) {
-    val db = MongoDB()
+    //val db = MongoDB()
     val scope = rememberCoroutineScope()
     val viewModel = remember {
         GameState(
             scope,
-            MongoStorageAsync("TDS-GRUPO11", { BoardRun() }, BoardSerializer,db.database)
-            //FileStorageAsync("out", { BoardRun() }, BoardSerializer)
+            //MongoStorageAsync("TDS-GRUPO11", { BoardRun() }, BoardSerializer,db.database)
+            FileStorageAsync("out", { BoardRun() }, BoardSerializer)
         )
     }
     MainMenu(viewModel, onExit)
