@@ -93,7 +93,7 @@ class BoardRun(
                 require(temp!=null && temp.piece.player!=Player.NULL.symbol) { "Can't Move There" }
                 val auxList = positions.filter { it != aux && it != aux2 && it.square != posEat.square } + posf +
                         posEat + Position(sqr, Stone(Player.NULL))
-                eatSecond = checkSecondEat(sqr,auxList)
+                eatSecond = checkSecondEat(sqr2,auxList)
                 auxList
             }
 

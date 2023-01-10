@@ -231,7 +231,8 @@ fun HighlightStone(pos: Position, board: Board?, list: List<Pair<Square, Square>
             "${pos.square.row.number + 1}${pos.square.column.symbol - 1}".toSquareOrNull()
         else "${pos.square.row.number.minus(1)}${pos.square.column.symbol.minus(1)}".toSquareOrNull()
         val aux = board?.positions?.filter { sqr1 == it.square || sqr2 == it.square }
-        aux?.forEach { if (it.piece.player.lowercaseChar() != pos.piece.player.lowercaseChar()) moves.add(it.square) }
+        aux?.forEach { if (it.piece.player.lowercaseChar() != pos.piece.player.lowercaseChar() &&
+                it.piece.player == Player.NULL.symbol) moves.add(it.square) }
     }
     return moves
 }

@@ -20,7 +20,6 @@ BoardRun
 6c;-
 6d;b
 6e;-
-6f;b
 6g;-
 6h;b
 5a;-
@@ -29,7 +28,6 @@ BoardRun
 5d;-
 5e;-
 5f;-
-5g;-
 5h;-
 4a;-
 4b;-
@@ -63,5 +61,7 @@ BoardRun
 1h;-
 4h;w
 3g;-
-1
-B
+5g;b
+6f;-
+2
+W

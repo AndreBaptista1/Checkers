@@ -61,7 +61,7 @@ BoardRun
 3e;-
 4f;w
 1c;-
-2d;w
-5g;B
+2d;-
+5g;b
 1
-W
+B
